@@ -1,0 +1,27 @@
+// 全局 SCSS 变量
+// 用于在各组件中统一使用的样式变量
+
+$color-primary: #667eea;
+$color-secondary: #764ba2;
+$color-success: #67c23a;
+$color-warning: #e6a23c;
+$color-danger: #f56c6c;
+$color-info: #909399;
+$color-white: #ffffff;
+$color-bg: #f8f9fa;
+$color-text-primary: #333333;
+$color-text-secondary: #666666;
+$color-text-muted: #999999;
+
+$border-radius-sm: 8px;
+$border-radius-md: 12px;
+$border-radius-lg: 16px;
+$border-radius-round: 50%;
+
+$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+$shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.2);
+
+$transition-fast: 0.2s ease;
+$transition-normal: 0.3s ease;
+$transition-slow: 0.5s ease;

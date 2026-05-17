@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身数据看板</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .time-select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+        }
+
+        .time-select option {
+            background-color: #667eea;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 图表容器 */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+        }
+
+        /* 报告样式 */
+        .report-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .report-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.increase {
+            color: #f56c6c;
+        }
+
+        .stat-value.decrease {
+            color: #67c23a;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .report-records {
+            margin-top: 30px;
+        }
+
+        .report-records h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        /* 表格样式 */
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .records-table th,
+        .records-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .records-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .records-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .report-stats {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .records-table {
+                font-size: 14px;
+            }
+
+            .records-table th,
+            .records-table td {
+                padding: 8px 10px;
+            }
+        }
+
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            color: #d9d9d9;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h2 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #303133;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 14px;
+            color: #909399;
+        }
+    </style>
+    <!-- 引入ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>健身数据看板</h1>
+            <div class="header-actions">
+                <select id="time-range" class="time-select">
+                    <option value="7d">最近7天</option>
+                    <option value="30d" selected>最近30天</option>
+                    <option value="90d">最近3个月</option>
+                    <option value="180d">最近6个月</option>
+                </select>
+                <button id="generate-report" class="btn btn-primary">生成周报</button>
+            </div>
+        </header>
+
+        <!-- 图表内容 -->
+        <div class="dashboard-content">
+            <!-- 体重趋势图 -->
+            <div class="chart-card">
+                <div id="weight-chart" class="chart-container"></div>
+            </div>
+
+            <!-- 身体维度变化对比图 -->
+            <div class="chart-card">
+                <div id="body-dimensions-chart" class="chart-container"></div>
+            </div>
+
+            <!-- 运动时长统计图 -->
+            <div class="chart-card">
+                <div id="exercise-duration-chart" class="chart-container"></div>
+            </div>
+
+            <!-- 打卡完成率图 -->
+            <div class="chart-card">
+                <div id="check-in-rate-chart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- 健身报告 -->
+        <div id="report-container" class="report-container" style="display: none;">
+            <div class="report-header">
+                <h2>健身周报</h2>
+                <div class="report-actions">
+                    <button id="share-report" class="btn btn-primary">分享报告</button>
+                    <button id="close-report" class="btn btn-primary">关闭</button>
+                </div>
+            </div>
+            <div id="report-content"></div>
+        </div>
+
+        <!-- 空状态 -->
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="empty-icon">📊</div>
+            <h2>暂无健身数据</h2>
+            <p>请先录入健身记录，我们将为您生成数据可视化图表</p>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let weightChart = null;
+        let bodyDimensionsChart = null;
+        let exerciseDurationChart = null;
+        let checkInRateChart = null;
+        let selectedTimeRange = '30d';
+        let fitnessRecords = [];
+
+        // 初始化图表
+        function initCharts() {
+            // 加载数据
+            loadData();
+
+            // 初始化体重趋势图
+            initWeightChart();
+
+            // 初始化身体维度变化对比图
+            initBodyDimensionsChart();
+
+            // 初始化运动时长统计图
+            initExerciseDurationChart();
+
+            // 初始化打卡完成率图
+            initCheckInRateChart();
+
+            // 监听时间范围变化
+            document.getElementById('time-range').addEventListener('change', function () {
+                selectedTimeRange = this.value;
+                updateCharts();
+            });
+
+            // 监听生成报告按钮
+            document.getElementById('generate-report').addEventListener('click', generateReport);
+
+            // 监听分享报告按钮
+            document.getElementById('share-report').addEventListener('click', shareReport);
+
+            // 监听关闭报告按钮
+            document.getElementById('close-report').addEventListener('click', function () {
+                document.getElementById('report-container').style.display = 'none';
+            });
+
+            // 监听窗口大小变化
+            window.addEventListener('resize', function () {
+                weightChart && weightChart.resize();
+                bodyDimensionsChart && bodyDimensionsChart.resize();
+                exerciseDurationChart && exerciseDurationChart.resize();
+                checkInRateChart && checkInRateChart.resize();
+            });
+        }
+
+        // 加载数据
+        function loadData() {
+            // 从本地存储加载数据
+            fitnessRecords = JSON.parse(localStorage.getItem('fitnessRecords')) || [];
+
+            // 如果没有数据，显示空状态
+            if (fitnessRecords.length === 0) {
+                document.getElementById('empty-state').style.display = 'block';
+                document.querySelector('.dashboard-content').style.display = 'none';
+                return;
+            }
+
+            // 有数据，显示图表内容
+            document.getElementById('empty-state').style.display = 'none';
+            document.querySelector('.dashboard-content').style.display = 'grid';
+        }
+
+        // 根据时间范围过滤数据
+        function getFilteredRecords() {
+            const today = new Date();
+            const endDate = today.toISOString().split('T')[0];
+            let startDate;
+
+            switch (selectedTimeRange) {
+                case '7d':
+                    startDate = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                    break;
+                case '30d':
+                    startDate = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                    break;
+                case '90d':
+                    startDate = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                    break;
+                case '180d':
+                    startDate = new Date(today.getTime() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                    break;
+            }
+
+            return fitnessRecords.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate >= new Date(startDate) && recordDate <= new Date(endDate);
+            });
+        }
+
+        // 初始化体重趋势图
+        function initWeightChart() {
+            const filteredRecords = getFilteredRecords();
+            const dates = filteredRecords.map(record => record.date);
+            const weights = filteredRecords.map(record => record.weight);
+
+            const chartDom = document.getElementById('weight-chart');
+            weightChart = echarts.init(chartDom);
+
+            const option = {
+                title: {
+                    text: '体重趋势',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 16,
+                        fontWeight: 'bold',
+                        color: '#333'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function (params) {
+                        return `${params[0].name}<br/>体重: ${params[0].value} kg`;
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates,
+                    axisLabel: {
+                        rotate: 45
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '体重 (kg)',
+                    min: function (value) {
+                        return Math.floor(value.min - 5);
+                    },
+                    max: function (value) {
+                        return Math.ceil(value.max + 5);
+                    }
+                },
+                series: [
+                    {
+                        name: '体重',
+                        type: 'line',
+                        data: weights,
+                        smooth: true,
+                        lineStyle: {
+                            color: '#667eea',
+                            width: 3
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {
+                                    offset: 0,
+                                    color: 'rgba(102, 126, 234, 0.5)'
+                                },
+                                {
+                                    offset: 1,
+                                    color: 'rgba(102, 126, 234, 0.1)'
+                                }
+                            ])
+                        },
+                        itemStyle: {
+                            color: '#667eea'
+                        }
+                    }
+                ]
+            };
+
+            option && weightChart.setOption(option);
+        }
+
+        // 初始化身体维度变化对比图
+        function initBodyDimensionsChart() {
+            const filteredRecords = getFilteredRecords();
+            // 过滤有维度数据的记录
+            const validRecords = filteredRecords.filter(record =>
+                record.waistline && record.hipCircumference && record.armCircumference
+            );
+
+            const dates = validRecords.map(record => record.date);
+            const waistlines = validRecords.map(record => record.waistline);
+            const hipCircumferences = validRecords.map(record => record.hipCircumference);
+            const armCircumferences = validRecords.map(record => record.armCircumference);
+
+            const chartDom = document.getElementById('body-dimensions-chart');
+            bodyDimensionsChart = echarts.init(chartDom);
+
+            const option = {
+                title: {
+                    text: '身体维度变化',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 16,
+                        fontWeight: 'bold',
+                        color: '#333'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['腰围', '臀围', '臂围'],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: dates,
+                    axisLabel: {
+                        rotate: 45
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '尺寸 (cm)',
+                    min: function (value) {
+                        return Math.floor(value.min - 5);
+                    },
+                    max: function (value) {
+                        return Math.ceil(value.max + 5);
+                    }
+                },
+                series: [
+                    {
+                        name: '腰围',
+                        type: 'line',
+                        data: waistlines,
+                        smooth: true,
+                        lineStyle: {
+                            color: '#f56c6c',
+                            width: 2
+                        },
+                        itemStyle: {
+                            color: '#f56c6c'
+                        }
+                    },
+                    {
+                        name: '臀围',
+                        type: 'line',
+                        data: hipCircumferences,
+                        smooth: true,
+                        lineStyle: {
+                            color: '#67c23a',
+                            width: 2
+                        },
+                        itemStyle: {
+                            color: '#67c23a'
+                        }
+                    },
+                    {
+                        name: '臂围',
+                        type: 'line',
+                        data: armCircumferences,
+                        smooth: true,
+                        lineStyle: {
+                            color: '#e6a23c',
+                            width: 2
+                        },
+                        itemStyle: {
+                            color: '#e6a23c'
+                        }
+                    }
+                ]
+            };
+
+            option && bodyDimensionsChart.setOption(option);
+        }
+
+        // 初始化运动时长统计图
+        function initExerciseDurationChart() {
+            const filteredRecords = getFilteredRecords();
+
+            // 按日期聚合运动时长
+            const durationByDate = {};
+            filteredRecords.forEach(record => {
+                if (!durationByDate[record.date]) {
+                    durationByDate[record.date] = 0;
+                }
+                durationByDate[record.date] += record.exerciseDuration;
+            });
+
+            const dates = Object.keys(durationByDate).sort();
+            const durations = dates.map(date => durationByDate[date]);
+
+            const chartDom = document.getElementById('exercise-duration-chart');
+            exerciseDurationChart = echarts.init(chartDom);
+
+            const option = {
+                title: {
+                    text: '运动时长统计',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 16,
+                        fontWeight: 'bold',
+                        color: '#333'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function (params) {
+                        return `${params[0].name}<br/>运动时长: ${params[0].value} 分钟`;
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: {
+                        rotate: 45
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '时长 (分钟)'
+                },
+                series: [
+                    {
+                        name: '运动时长',
+                        type: 'bar',
+                        data: durations,
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                {
+                                    offset: 0,
+                                    color: '#764ba2'
+                                },
+                                {
+                                    offset: 1,
+                                    color: '#667eea'
+                                }
+                            ])
+                        }
+                    }
+                ]
+            };
+
+            option && exerciseDurationChart.setOption(option);
+        }
+
+        // 初始化打卡完成率图
+        function initCheckInRateChart() {
+            const filteredRecords = getFilteredRecords();
+
+            // 计算打卡率
+            const checkInDates = new Set(filteredRecords.map(record => record.date));
+            const totalDays = Math.ceil((new Date() - new Date(dateRange.value.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+            const checkInRate = Math.min((checkInDates.size / totalDays) * 100, 100);
+
+            const chartDom = document.getElementById('check-in-rate-chart');
+            checkInRateChart = echarts.init(chartDom);
+
+            const option = {
+                title: {
+                    text: '打卡完成率',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 16,
+                        fontWeight: 'bold',
+                        color: '#333'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c}%'
+                },
+                series: [
+                    {
+                        name: '打卡完成率',
+                        type: 'gauge',
+                        radius: '80%',
+                        center: ['50%', '60%'],
+                        startAngle: 180,
+                        endAngle: 0,
+                        min: 0,
+                        max: 100,
+                        splitNumber: 10,
+                        axisLine: {
+                            lineStyle: {
+                                width: 15,
+                                color: [
+                                    [0.3, '#f56c6c'],
+                                    [0.7, '#e6a23c'],
+                                    [1, '#67c23a']
+                                ]
+                            }
+                        },
+                        pointer: {
+                            icon: 'path://M12.8,0.7l12,40.1H0.7L12.8,0.7z',
+                            length: '12%',
+                            width: 20,
+                            offsetCenter: [0, '-60%'],
+                            itemStyle: {
+                                color: '#333'
+                            }
+                        },
+                        axisTick: {
+                            length: 12,
+                            lineStyle: {
+                                color: 'auto',
+                                width: 2
+                            }
+                        },
+                        splitLine: {
+                            length: 20,
+                            lineStyle: {
+                                color: 'auto',
+                                width: 5
+                            }
+                        },
+                        axisLabel: {
+                            color: '#666',
+                            fontSize: 12,
+                            distance: -60,
+                            formatter: function (value) {
+                                if (value === 0 || value === 100) {
+                                    return value + '%';
+                                }
+                                return '';
+                            }
+                        },
+                        detail: {
+                            valueAnimation: true,
+                            formatter: '{value}%',
+                            color: '#333',
+                            fontSize: 30,
+                            fontWeight: 'bold',
+                            offsetCenter: [0, '-10%']
+                        },
+                        data: [
+                            {
+                                value: checkInRate,
+                                name: '打卡率'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            option && checkInRateChart.setOption(option);
+        }
+
+        // 更新所有图表
+        function updateCharts() {
+            // 体重趋势图
+            if (weightChart) {
+                const filteredRecords = getFilteredRecords();
+                weightChart.setOption({
+                    xAxis: {
+                        data: filteredRecords.map(record => record.date)
+                    },
+                    series: [
+                        {
+                            data: filteredRecords.map(record => record.weight)
+                        }
+                    ]
+                });
+            }
+
+            // 身体维度变化对比图
+            if (bodyDimensionsChart) {
+                const filteredRecords = getFilteredRecords();
+                const validRecords = filteredRecords.filter(record =>
+                    record.waistline && record.hipCircumference && record.armCircumference
+                );
+                bodyDimensionsChart.setOption({
+                    xAxis: {
+                        data: validRecords.map(record => record.date)
+                    },
+                    series: [
+                        {
+                            data: validRecords.map(record => record.waistline)
+                        },
+                        {
+                            data: validRecords.map(record => record.hipCircumference)
+                        },
+                        {
+                            data: validRecords.map(record => record.armCircumference)
+                        }
+                    ]
+                });
+            }
+
+            // 运动时长统计图
+            if (exerciseDurationChart) {
+                const filteredRecords = getFilteredRecords();
+                const durationByDate = {};
+                filteredRecords.forEach(record => {
+                    if (!durationByDate[record.date]) {
+                        durationByDate[record.date] = 0;
+                    }
+                    durationByDate[record.date] += record.exerciseDuration;
+                });
+                const dates = Object.keys(durationByDate).sort();
+                const durations = dates.map(date => durationByDate[date]);
+                exerciseDurationChart.setOption({
+                    xAxis: {
+                        data: dates
+                    },
+                    series: [
+                        {
+                            data: durations
+                        }
+                    ]
+                });
+            }
+
+            // 打卡完成率图
+            if (checkInRateChart) {
+                const filteredRecords = getFilteredRecords();
+                const checkInDates = new Set(filteredRecords.map(record => record.date));
+                const totalDays = Math.ceil((new Date() - new Date(dateRange.value.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+                const checkInRate = Math.min((checkInDates.size / totalDays) * 100, 100);
+                checkInRateChart.setOption({
+                    series: [
+                        {
+                            data: [{
+                                value: checkInRate,
+                                name: '打卡率'
+                            }]
+                        }
+                    ]
+                });
+            }
+        }
+
+        // 计算当前时间范围的开始和结束日期
+        const dateRange = {
+            get startDate() {
+                const today = new Date();
+                let startDate;
+                switch (selectedTimeRange) {
+                    case '7d':
+                        startDate = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        break;
+                    case '30d':
+                        startDate = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        break;
+                    case '90d':
+                        startDate = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
+                        break;
+                    case '180d':
+                        startDate = new Date(today.getTime() - 180 * 24 * 60 * 60 * 1000);
+                        break;
+                }
+                return startDate.toISOString().split('T')[0];
+            },
+            get endDate() {
+                return new Date().toISOString().split('T')[0];
+            }
+        };
+
+        // 生成健身报告
+        function generateReport() {
+            const today = new Date();
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+            const weeklyRecords = fitnessRecords.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate >= weekAgo && recordDate <= today;
+            });
+
+            if (weeklyRecords.length === 0) {
+                alert('本周暂无健身数据');
+                return;
+            }
+
+            // 计算周统计数据
+            const totalExerciseDays = new Set(weeklyRecords.map(record => record.date)).size;
+            const totalExerciseDuration = weeklyRecords.reduce((sum, record) => sum + record.exerciseDuration, 0);
+            const averageWeight = (weeklyRecords.reduce((sum, record) => sum + record.weight, 0) / weeklyRecords.length).toFixed(1);
+
+            // 获取最新和最旧的体重
+            const sortedByDate = [...weeklyRecords].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const firstWeight = sortedByDate[0].weight;
+            const lastWeight = sortedByDate[sortedByDate.length - 1].weight;
+            const weightChange = (lastWeight - firstWeight).toFixed(1);
+
+            // 生成报告内容
+            const reportContent = `
+                <div class="report-content">
+                    <div class="report-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${weeklyRecords.length}</div>
+                            <div class="stat-label">健身总次数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${totalExerciseDays}</div>
+                            <div class="stat-label">健身总天数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${totalExerciseDuration}</div>
+                            <div class="stat-label">总运动时长(分钟)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${averageWeight} kg</div>
+                            <div class="stat-label">平均体重</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value ${weightChange < 0 ? 'decrease' : 'increase'}">
+                                ${weightChange > 0 ? '+' : ''}${weightChange} kg
+                            </div>
+                            <div class="stat-label">体重变化</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${Math.round((totalExerciseDays / 7) * 100)}%</div>
+                            <div class="stat-label">打卡完成率</div>
+                        </div>
+                    </div>
+                    <div class="report-records">
+                        <h3>本周健身记录</h3>
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>时间</th>
+                                    <th>体重(kg)</th>
+                                    <th>时长(分钟)</th>
+                                    <th>运动感受</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sortedByDate.map(record => `
+                                    <tr>
+                                        <td>${record.date}</td>
+                                        <td>${record.time}</td>
+                                        <td>${record.weight}</td>
+                                        <td>${record.exerciseDuration}</td>
+                                        <td>${record.exerciseFeeling === 'easy' ? '轻松' : record.exerciseFeeling === 'moderate' ? '适中' : '吃力'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            // 显示报告
+            document.getElementById('report-content').innerHTML = reportContent;
+            document.getElementById('report-container').style.display = 'block';
+        }
+
+        // 分享报告
+        function shareReport() {
+            const reportText = document.getElementById('report-content').textContent;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(reportText)
+                    .then(function () {
+                        alert('报告内容已复制到剪贴板');
+                    })
+                    .catch(function (err) {
+                        console.error('复制失败:', err);
+                        alert('复制失败，请手动复制报告内容');
+                    });
+            } else {
+                // 兼容旧浏览器
+                const textarea = document.createElement('textarea');
+                textarea.value = reportText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('报告内容已复制到剪贴板');
+            }
+        }
+
+        // 页面加载完成后初始化图表
+        document.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+
+</html>

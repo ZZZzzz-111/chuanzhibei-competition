@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身数据录入</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* 表单样式 */
+        .form-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #333;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #606266;
+        }
+
+        .form-group input[type="number"],
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input[type="number"]:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        /* 滑块样式 */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            background: #764ba2;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            background: #764ba2;
+        }
+
+        .slider-value {
+            width: 60px;
+            padding: 5px 10px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* 多选框样式 */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #764ba2;
+        }
+
+        .btn-success {
+            background-color: #67c23a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #85ce61;
+        }
+
+        .btn-secondary {
+            background-color: #909399;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #a6a9ad;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        /* 摄像头样式 */
+        .camera-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .camera-btn {
+            margin-bottom: 20px;
+        }
+
+        .camera-preview {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .camera-preview video {
+            width: 400px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .camera-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-group {
+                min-width: 100%;
+            }
+
+            .checkbox-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .camera-preview video {
+                width: 300px;
+                height: 225px;
+            }
+        }
+
+        /* 成功消息样式 */
+        .success-message {
+            background-color: #f0f9eb;
+            color: #67c23a;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #67c23a;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>记录今日健身数据</h1>
+            <p>请填写以下信息，记录您的健身数据</p>
+        </header>
+
+        <!-- 表单容器 -->
+        <div class="form-container">
+            <!-- 核心身体数据 -->
+            <section class="form-section">
+                <h2>核心身体数据</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="weight">体重 (kg)</label>
+                        <div class="slider-container">
+                            <input type="range" id="weight" class="slider" min="30" max="200" step="0.1" value="70">
+                            <input type="number" id="weight-value" class="slider-value" min="30" max="200" step="0.1"
+                                value="70">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bodyFatRate">体脂率 (%)</label>
+                        <div class="slider-container">
+                            <input type="range" id="bodyFatRate" class="slider" min="5" max="40" step="0.1" value="20">
+                            <input type="number" id="bodyFatRate-value" class="slider-value" min="5" max="40" step="0.1"
+                                value="20">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>身体维度测量</label>
+                    <div class="camera-section">
+                        <button id="camera-btn" class="btn btn-secondary camera-btn">拍照测量</button>
+                        <div id="camera-preview" class="camera-preview" style="display: none;">
+                            <video id="video" autoplay></video>
+                            <canvas id="canvas" style="display: none;"></canvas>
+                            <div class="camera-actions">
+                                <button id="take-photo" class="btn btn-primary">拍照</button>
+                                <button id="cancel-camera" class="btn btn-secondary">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="waistline">腰围 (cm)</label>
+                            <div class="slider-container">
+                                <input type="range" id="waistline" class="slider" min="50" max="150" step="0.1"
+                                    value="80">
+                                <input type="number" id="waistline-value" class="slider-value" min="50" max="150"
+                                    step="0.1" value="80">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="hipCircumference">臀围 (cm)</label>
+                            <div class="slider-container">
+                                <input type="range" id="hipCircumference" class="slider" min="60" max="160" step="0.1"
+                                    value="90">
+                                <input type="number" id="hipCircumference-value" class="slider-value" min="60" max="160"
+                                    step="0.1" value="90">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="armCircumference">臂围 (cm)</label>
+                            <div class="slider-container">
+                                <input type="range" id="armCircumference" class="slider" min="15" max="50" step="0.1"
+                                    value="30">
+                                <input type="number" id="armCircumference-value" class="slider-value" min="15" max="50"
+                                    step="0.1" value="30">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 运动表现数据 -->
+            <section class="form-section">
+                <h2>运动表现数据</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exerciseDuration">运动时长 (分钟)</label>
+                        <div class="slider-container">
+                            <input type="range" id="exerciseDuration" class="slider" min="5" max="180" step="1"
+                                value="30">
+                            <input type="number" id="exerciseDuration-value" class="slider-value" min="5" max="180"
+                                step="1" value="30">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="exerciseSets">完成动作组数</label>
+                        <div class="slider-container">
+                            <input type="range" id="exerciseSets" class="slider" min="1" max="10" step="1" value="3">
+                            <input type="number" id="exerciseSets-value" class="slider-value" min="1" max="10" step="1"
+                                value="3">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 身体状态记录 -->
+            <section class="form-section">
+                <h2>身体状态记录</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exerciseFeeling">运动感受</label>
+                        <select id="exerciseFeeling">
+                            <option value="easy">轻松</option>
+                            <option value="moderate" selected>适中</option>
+                            <option value="difficult">吃力</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sleepQuality">睡眠质量 (1-10分)</label>
+                        <div class="slider-container">
+                            <input type="range" id="sleepQuality" class="slider" min="1" max="10" step="1" value="7">
+                            <input type="number" id="sleepQuality-value" class="slider-value" min="1" max="10" step="1"
+                                value="7">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="waterIntake">每日饮水量 (ml)</label>
+                        <div class="slider-container">
+                            <input type="range" id="waterIntake" class="slider" min="500" max="5000" step="100"
+                                value="2000">
+                            <input type="number" id="waterIntake-value" class="slider-value" min="500" max="5000"
+                                step="100" value="2000">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>身体酸痛部位</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-shoulders" value="shoulders">
+                            <label for="sore-shoulders">肩部</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-chest" value="chest">
+                            <label for="sore-chest">胸部</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-back" value="back">
+                            <label for="sore-back">背部</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-arms" value="arms">
+                            <label for="sore-arms">手臂</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-abdomen" value="abdomen">
+                            <label for="sore-abdomen">腹部</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-legs" value="legs">
+                            <label for="sore-legs">腿部</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-hips" value="hips">
+                            <label for="sore-hips">臀部</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sore-neck" value="neck">
+                            <label for="sore-neck">颈部</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 按钮组 -->
+            <div class="btn-group">
+                <button id="load-defaults" class="btn btn-secondary">加载默认值</button>
+                <button id="submit-form" class="btn btn-primary">记录今日数据</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 表单数据
+            const formData = {
+                weight: 70,
+                bodyFatRate: 20,
+                waistline: 80,
+                hipCircumference: 90,
+                armCircumference: 30,
+                exerciseDuration: 30,
+                exerciseSets: 3,
+                exerciseFeeling: 'moderate',
+                soreParts: [],
+                sleepQuality: 7,
+                waterIntake: 2000
+            };
+
+            // 默认值
+            const defaultValues = JSON.parse(JSON.stringify(formData));
+
+            // 滑块和输入框联动
+            function setupSlider(sliderId, inputId, property) {
+                const slider = document.getElementById(sliderId);
+                const input = document.getElementById(inputId);
+
+                slider.addEventListener('input', function () {
+                    input.value = this.value;
+                    formData[property] = parseFloat(this.value);
+                });
+
+                input.addEventListener('input', function () {
+                    slider.value = this.value;
+                    formData[property] = parseFloat(this.value);
+                });
+            }
+
+            // 设置所有滑块
+            setupSlider('weight', 'weight-value', 'weight');
+            setupSlider('bodyFatRate', 'bodyFatRate-value', 'bodyFatRate');
+            setupSlider('waistline', 'waistline-value', 'waistline');
+            setupSlider('hipCircumference', 'hipCircumference-value', 'hipCircumference');
+            setupSlider('armCircumference', 'armCircumference-value', 'armCircumference');
+            setupSlider('exerciseDuration', 'exerciseDuration-value', 'exerciseDuration');
+            setupSlider('exerciseSets', 'exerciseSets-value', 'exerciseSets');
+            setupSlider('sleepQuality', 'sleepQuality-value', 'sleepQuality');
+            setupSlider('waterIntake', 'waterIntake-value', 'waterIntake');
+
+            // 运动感受选择
+            const exerciseFeelingSelect = document.getElementById('exerciseFeeling');
+            exerciseFeelingSelect.addEventListener('change', function () {
+                formData.exerciseFeeling = this.value;
+            });
+
+            // 身体酸痛部位选择
+            const checkboxItems = document.querySelectorAll('.checkbox-group input[type="checkbox"]');
+            checkboxItems.forEach(checkbox => {
+                checkbox.addEventListener('change', function () {
+                    formData.soreParts = Array.from(checkboxItems)
+                        .filter(item => item.checked)
+                        .map(item => item.value);
+                });
+            });
+
+            // 加载默认值
+            document.getElementById('load-defaults').addEventListener('click', function () {
+                // 重置表单数据
+                Object.assign(formData, defaultValues);
+
+                // 更新滑块和输入框
+                document.getElementById('weight').value = formData.weight;
+                document.getElementById('weight-value').value = formData.weight;
+                document.getElementById('bodyFatRate').value = formData.bodyFatRate;
+                document.getElementById('bodyFatRate-value').value = formData.bodyFatRate;
+                document.getElementById('waistline').value = formData.waistline;
+                document.getElementById('waistline-value').value = formData.waistline;
+                document.getElementById('hipCircumference').value = formData.hipCircumference;
+                document.getElementById('hipCircumference-value').value = formData.hipCircumference;
+                document.getElementById('armCircumference').value = formData.armCircumference;
+                document.getElementById('armCircumference-value').value = formData.armCircumference;
+                document.getElementById('exerciseDuration').value = formData.exerciseDuration;
+                document.getElementById('exerciseDuration-value').value = formData.exerciseDuration;
+                document.getElementById('exerciseSets').value = formData.exerciseSets;
+                document.getElementById('exerciseSets-value').value = formData.exerciseSets;
+                document.getElementById('exerciseFeeling').value = formData.exerciseFeeling;
+                document.getElementById('sleepQuality').value = formData.sleepQuality;
+                document.getElementById('sleepQuality-value').value = formData.sleepQuality;
+                document.getElementById('waterIntake').value = formData.waterIntake;
+                document.getElementById('waterIntake-value').value = formData.waterIntake;
+
+                // 重置复选框
+                checkboxItems.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+
+                alert('已加载默认值');
+            });
+
+            // 提交表单
+            document.getElementById('submit-form').addEventListener('click', function () {
+                // 表单验证
+                if (formData.weight <= 0 || formData.exerciseDuration <= 0) {
+                    alert('请填写体重和运动时长');
+                    return;
+                }
+
+                // 过滤掉null值
+                const validFormData = {};
+                for (const [key, value] of Object.entries(formData)) {
+                    if (value !== null && value !== undefined) {
+                        validFormData[key] = value;
+                    }
+                }
+
+                // 添加日期和时间
+                const now = new Date();
+                validFormData.date = now.toISOString().split('T')[0];
+                validFormData.time = now.toTimeString().slice(0, 8);
+
+                // 模拟保存到本地存储
+                let fitnessRecords = JSON.parse(localStorage.getItem('fitnessRecords')) || [];
+                fitnessRecords.unshift(validFormData);
+                localStorage.setItem('fitnessRecords', JSON.stringify(fitnessRecords));
+
+                // 显示成功消息
+                alert('健身数据已记录');
+            });
+
+            // 摄像头功能
+            const isCameraActive = false;
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const cameraPreview = document.getElementById('camera-preview');
+            const cameraBtn = document.getElementById('camera-btn');
+            const takePhotoBtn = document.getElementById('take-photo');
+            const cancelCameraBtn = document.getElementById('cancel-camera');
+
+            // 开启摄像头
+            cameraBtn.addEventListener('click', function () {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert('您的浏览器不支持摄像头访问功能');
+                    return;
+                }
+
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function (stream) {
+                        video.srcObject = stream;
+                        cameraPreview.style.display = 'block';
+                    })
+                    .catch(function (error) {
+                        console.error('摄像头访问错误:', error);
+                        if (error.name === 'NotAllowedError') {
+                            alert('您已拒绝摄像头访问权限，请在浏览器设置中允许访问');
+                        } else if (error.name === 'NotFoundError') {
+                            alert('未检测到可用的摄像头设备');
+                        } else {
+                            alert('无法访问摄像头，请检查设备连接');
+                        }
+                    });
+            });
+
+            // 关闭摄像头
+            function stopCamera() {
+                if (video.srcObject) {
+                    const tracks = video.srcObject.getTracks();
+                    tracks.forEach(track => track.stop());
+                    video.srcObject = null;
+                }
+                cameraPreview.style.display = 'none';
+            }
+
+            // 拍照
+            takePhotoBtn.addEventListener('click', function () {
+                // 模拟图像识别结果
+                setTimeout(function () {
+                    alert('图像识别完成，已自动填充身体维度数据');
+                    // 随机生成一些合理的身体维度数据
+                    formData.waistline = (75 + Math.random() * 15).toFixed(1);
+                    formData.hipCircumference = (85 + Math.random() * 15).toFixed(1);
+                    formData.armCircumference = (28 + Math.random() * 5).toFixed(1);
+
+                    // 更新UI
+                    document.getElementById('waistline').value = formData.waistline;
+                    document.getElementById('waistline-value').value = formData.waistline;
+                    document.getElementById('hipCircumference').value = formData.hipCircumference;
+                    document.getElementById('hipCircumference-value').value = formData.hipCircumference;
+                    document.getElementById('armCircumference').value = formData.armCircumference;
+                    document.getElementById('armCircumference-value').value = formData.armCircumference;
+
+                    stopCamera();
+                }, 1000);
+            });
+
+            // 取消拍照
+            cancelCameraBtn.addEventListener('click', stopCamera);
+        });
+    </script>
+</body>
+
+</html>
